@@ -1,0 +1,197 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Diagnostic Report</title>
+      
+      <!-- Font Awesome -->
+      <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css">
+      
+      <!-- Premium CSS Stylesheet -->
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/premium.css') }}">
+      
+      <style>
+         .result-layout {
+            display: grid;
+            grid-template-columns: 1fr 1.3fr;
+            gap: 2rem;
+            align-items: stretch;
+         }
+         @media (max-width: 992px) {
+            .result-layout {
+               grid-template-columns: 1fr;
+            }
+         }
+         .detail-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.6rem 0;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.05);
+            font-family: var(--font-family-mono);
+            font-size: 0.9rem;
+         }
+         .detail-label {
+            color: var(--text-muted);
+         }
+         .detail-value {
+            color: var(--accent-cyan);
+            font-weight: 500;
+         }
+      </style>
+   </head>
+   <body>
+      <!-- Floating Navigation Bar -->
+      <header class="navbar-custom">
+         <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;">
+            <a href="/" class="navbar-brand-custom">
+               <i class="fa fa-cogs" aria-hidden="true"></i> <span>MCM</span> PREDICT
+            </a>
+            <ul class="nav-links-custom">
+               <li><a href="/Home" class="nav-link-custom active">Dashboard</a></li>
+               <li><a href="/about" class="nav-link-custom">Analytics</a></li>
+               <li><a href="/FAILURE" class="nav-link-custom">Notebook</a></li>
+               <li><a href="/logout" class="nav-link-custom nav-btn-logout">Logout</a></li>
+            </ul>
+         </div>
+      </header>
+
+      <!-- Main Result Dashboard -->
+      <main class="app-container">
+         <h1 class="premium-title">Diagnostic Analysis Report</h1>
+
+         <div class="result-layout">
+            <!-- Left Panel: Status Card -->
+            <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+               {% if color == 'green' %}
+                  <div class="status-indicator-panel status-good">
+                     <div class="status-icon"><i class="fa fa-check" aria-hidden="true"></i></div>
+                     <div class="status-title" style="color: var(--status-good); text-shadow: var(--glow-green);">SYSTEM STABLE</div>
+                     <p class="status-subtitle">{{ output }}</p>
+                  </div>
+               {% else %}
+                  <div class="status-indicator-panel status-bad">
+                     <div class="status-icon"><i class="fa fa-exclamation" aria-hidden="true"></i></div>
+                     <div class="status-title" style="color: var(--status-bad); text-shadow: var(--glow-red);">FAILURE HAZARD</div>
+                     <p class="status-subtitle">{{ output }}</p>
+                  </div>
+               {% endif %}
+
+               <!-- Sensor Readings Value Breakdown -->
+               <div class="glass-card" style="padding: 1.8rem;">
+                  <h3 class="premium-subtitle" style="font-size: 1.15rem; color: var(--accent-cyan); margin-bottom: 1.2rem; border-bottom: 1px solid var(--card-border); padding-bottom: 0.5rem;">
+                     <i class="fa fa-sliders" aria-hidden="true"></i> Readings Breakdown
+                  </h3>
+                  
+                  {% set labels = ['Footfall', 'TempMode', 'Air Quality (AQ)', 'USS', 'CS', 'VOC', 'RP', 'IP', 'Temperature'] %}
+                  <div style="display: flex; flex-direction: column;">
+                     {% for label in labels %}
+                        <div class="detail-item">
+                           <span class="detail-label">{{ label }}</span>
+                           <span class="detail-value">{{ features[loop.index0] }}</span>
+                        </div>
+                     {% endfor %}
+                  </div>
+               </div>
+            </div>
+
+            <!-- Right Panel: Chart.js visualization -->
+            <div class="glass-card" style="display: flex; flex-direction: column; justify-content: space-between;">
+               <div>
+                  <h3 class="premium-subtitle" style="font-size: 1.3rem; border-bottom: 1px solid var(--card-border); padding-bottom: 0.8rem; margin-bottom: 1.5rem;">
+                     <i class="fa fa-bar-chart" aria-hidden="true"></i> Telemetry Vector Visualization
+                  </h3>
+                  <div class="analysis-wrapper" style="position: relative; height: 350px; width: 100%; display: flex; align-items: center; justify-content: center;">
+                     <canvas id="telemetryChart"></canvas>
+                  </div>
+               </div>
+
+               <div style="text-align: center; margin-top: 2rem;">
+                  <a href="/Home" class="premium-btn">
+                     <i class="fa fa-refresh" style="margin-right: 0.5rem;" aria-hidden="true"></i> Run New Diagnostic
+                  </a>
+               </div>
+            </div>
+         </div>
+      </main>
+
+      <!-- Premium Footer -->
+      <footer class="premium-footer">
+         <div class="container">
+            <p>&copy; 2026 MACHINE FAILURE PREDICTION SYSTEM. ALL RIGHTS RESERVED.</p>
+         </div>
+      </footer>
+
+      <!-- Chart.js Engine -->
+      <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+      <script>
+         document.addEventListener("DOMContentLoaded", function () {
+            const ctx = document.getElementById('telemetryChart').getContext('2d');
+            const rawData = {{ features | tojson }};
+            const labels = ['Footfall', 'TempMode', 'Air Quality', 'USS', 'CS', 'VOC', 'Rot. Speed', 'Pressure', 'Temp'];
+
+            const isGood = "{{ color }}" === "green";
+            const themeColor = isGood ? 'rgba(0, 230, 118, 0.75)' : 'rgba(255, 23, 68, 0.75)';
+            const borderColors = isGood ? 'rgba(0, 230, 118, 1)' : 'rgba(255, 23, 68, 1)';
+            const shadowGlow = isGood ? 'rgba(0, 230, 118, 0.25)' : 'rgba(255, 23, 68, 0.25)';
+
+            new Chart(ctx, {
+               type: 'bar',
+               data: {
+                  labels: labels,
+                  datasets: [{
+                     label: 'Sensor Value',
+                     data: rawData,
+                     backgroundColor: themeColor,
+                     borderColor: borderColors,
+                     borderWidth: 2,
+                     borderRadius: 6,
+                     barPercentage: 0.55
+                  }]
+               },
+               options: {
+                  responsive: true,
+                  maintainAspectRatio: false,
+                  plugins: {
+                     legend: {
+                        display: false
+                     },
+                     tooltip: {
+                        backgroundColor: 'rgba(10, 14, 26, 0.95)',
+                        titleFont: { family: 'Outfit', size: 14, weight: 'bold' },
+                        bodyFont: { family: 'Outfit', size: 13 },
+                        borderColor: borderColors,
+                        borderWidth: 1,
+                        padding: 10,
+                        displayColors: false
+                     }
+                  },
+                  scales: {
+                     x: {
+                        grid: {
+                           color: 'rgba(255, 255, 255, 0.05)',
+                           drawBorder: false
+                        },
+                        ticks: {
+                           color: '#8a99ad',
+                           font: { family: 'Space Grotesk', size: 11 }
+                        }
+                     },
+                     y: {
+                        grid: {
+                           color: 'rgba(255, 255, 255, 0.05)',
+                           drawBorder: false
+                        },
+                        ticks: {
+                           color: '#8a99ad',
+                           font: { family: 'Space Grotesk', size: 11 }
+                        }
+                     }
+                  }
+               }
+            });
+         });
+      </script>
+   </body>
+</html>

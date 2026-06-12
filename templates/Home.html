@@ -1,0 +1,181 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Predictive Control Center</title>
+      
+      <!-- Font Awesome -->
+      <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css">
+      
+      <!-- Premium CSS Stylesheet -->
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/premium.css') }}">
+   </head>
+   <body>
+      <!-- Floating Navigation Bar -->
+      <header class="navbar-custom">
+         <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;">
+            <a href="/" class="navbar-brand-custom">
+               <i class="fa fa-cogs" aria-hidden="true"></i> <span>MCM</span> PREDICT
+            </a>
+            <ul class="nav-links-custom">
+               <li><a href="/Home" class="nav-link-custom active">Dashboard</a></li>
+               <li><a href="/about" class="nav-link-custom">Analytics</a></li>
+               <li><a href="/FAILURE" class="nav-link-custom">Notebook</a></li>
+               <li><a href="/logout" class="nav-link-custom nav-btn-logout">Logout</a></li>
+            </ul>
+         </div>
+      </header>
+
+      <!-- Flash Messages Section -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+         {% if messages %}
+            <div class="app-container" style="padding-bottom: 0; padding-top: 1.5rem;">
+               <div class="flash-container">
+                  {% for category, message in messages %}
+                     <div class="flash-message flash-{{ category }}">
+                        <i class="fa {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}" aria-hidden="true"></i>
+                        {{ message }}
+                     </div>
+                  {% endfor %}
+               </div>
+            </div>
+         {% endif %}
+      {% endwith %}
+
+      <!-- Dashboard Form Section -->
+      <main class="app-container">
+         <div class="glass-card" style="margin-bottom: 2rem;">
+            <div style="margin-bottom: 2.5rem; text-align: center;">
+               <h1 class="premium-title" style="margin-bottom: 0.5rem;">Predictive Control Center</h1>
+               <p class="premium-desc">
+                  Input sensor telemetry below to analyze machine health and predict potential failures using the stacked ensemble classifier model.
+               </p>
+            </div>
+
+            <form action="/predict" method="POST">
+               <div class="dashboard-grid">
+                  <!-- Footfall -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="footfall">
+                        <i class="fa fa-users" aria-hidden="true"></i> Footfall
+                     </label>
+                     <input type="number" id="footfall" name="footfall" step="any" class="form-input-custom" placeholder="e.g., 25.0" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Operational footfall count</span>
+                  </div>
+
+                  <!-- TempMode -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="tempMode">
+                        <i class="fa fa-thermometer-half" aria-hidden="true"></i> TempMode
+                     </label>
+                     <input type="number" id="tempMode" name="tempMode" step="any" class="form-input-custom" placeholder="e.g., 1.0" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Temperature mode setting (e.g., 0 or 1)</span>
+                  </div>
+
+                  <!-- AQ (Air Quality) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="AQ">
+                        <i class="fa fa-cloud" aria-hidden="true"></i> Air Quality (AQ)
+                     </label>
+                     <input type="number" id="AQ" name="AQ" step="any" class="form-input-custom" placeholder="e.g., 85.0" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Air quality index around machine</span>
+                  </div>
+
+                  <!-- USS (Ultrasonic Sensor) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="USS">
+                        <i class="fa fa-wifi" aria-hidden="true"></i> USS
+                     </label>
+                     <input type="number" id="USS" name="USS" step="any" class="form-input-custom" placeholder="e.g., 3.2" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Ultrasonic range sensor reading (vibrations)</span>
+                  </div>
+
+                  <!-- CS (Current Sensor) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="CS">
+                        <i class="fa fa-bolt" aria-hidden="true"></i> Current Sensor (CS)
+                     </label>
+                     <input type="number" id="CS" name="CS" step="any" class="form-input-custom" placeholder="e.g., 12.5" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Amperage / Current sensor value</span>
+                  </div>
+
+                  <!-- VOC (Volatile Organic Compounds) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="VOC">
+                        <i class="fa fa-leaf" aria-hidden="true"></i> VOC Level
+                     </label>
+                     <input type="number" id="VOC" name="VOC" step="any" class="form-input-custom" placeholder="e.g., 0.05" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Gas concentration level (parts per million)</span>
+                  </div>
+
+                  <!-- RP (Rotational Position/Speed) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="RP">
+                        <i class="fa fa-refresh" aria-hidden="true"></i> Rotational Speed (RP)
+                     </label>
+                     <input type="number" id="RP" name="RP" step="any" class="form-input-custom" placeholder="e.g., 1500.0" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Rotational position / velocity metric</span>
+                  </div>
+
+                  <!-- IP (Input Pressure) -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="IP">
+                        <i class="fa fa-tachometer" aria-hidden="true"></i> Input Pressure (IP)
+                     </label>
+                     <input type="number" id="IP" name="IP" step="any" class="form-input-custom" placeholder="e.g., 4.2" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Input operational pressure (bar/psi)</span>
+                  </div>
+
+                  <!-- Temperature -->
+                  <div class="form-group-custom">
+                     <label class="form-label-custom" for="Temperature">
+                        <i class="fa fa-fire" aria-hidden="true"></i> Temperature
+                     </label>
+                     <input type="number" id="Temperature" name="Temperature" step="any" class="form-input-custom" placeholder="e.g., 42.5" required>
+                     <span style="font-size: 0.75rem; color: var(--text-muted); display: block; margin-top: 0.3rem;">Core machine temperature in °C</span>
+                  </div>
+               </div>
+
+               <div style="text-align: center; margin-top: 2rem;">
+                  <button type="submit" class="premium-btn" style="padding: 1rem 3rem;">
+                     Run Diagnostic <i class="fa fa-dashboard" style="margin-left: 0.5rem;" aria-hidden="true"></i>
+                  </button>
+               </div>
+            </form>
+         </div>
+
+         <!-- Quick Fill Reference Panel -->
+         <div class="glass-card" style="background: rgba(15, 21, 39, 0.45);">
+            <h3 class="premium-subtitle" style="font-size: 1.2rem; color: var(--accent-cyan); margin-bottom: 1rem;">
+               <i class="fa fa-info-circle" aria-hidden="true"></i> Reference Diagnostic Values
+            </h3>
+            <p class="premium-desc" style="font-size: 0.95rem; margin-bottom: 1rem;">
+               To test different model states quickly, try these sample values:
+            </p>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem; font-size: 0.9rem;">
+               <div style="background: rgba(10, 14, 26, 0.4); padding: 1rem; border-radius: 8px; border: 1px solid rgba(0, 230, 118, 0.15);">
+                  <strong style="color: var(--status-good);">Stable Machine (Good Condition)</strong>
+                  <div style="font-family: var(--font-family-mono); margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                     Footfall: 20 | TempMode: 0 | AQ: 90 | USS: 2.1 | CS: 10.2 | VOC: 0.01 | RP: 1400 | IP: 3.5 | Temp: 38
+                  </div>
+               </div>
+               <div style="background: rgba(10, 14, 26, 0.4); padding: 1rem; border-radius: 8px; border: 1px solid rgba(255, 23, 68, 0.15);">
+                  <strong style="color: var(--status-bad);">Failure Hazard (Bad Condition)</strong>
+                  <div style="font-family: var(--font-family-mono); margin-top: 0.5rem; font-size: 0.85rem; color: var(--text-muted);">
+                     Footfall: 95 | TempMode: 1 | AQ: 300 | USS: 9.8 | CS: 28.5 | VOC: 0.95 | RP: 2100 | IP: 8.9 | Temp: 78
+                  </div>
+               </div>
+            </div>
+         </div>
+      </main>
+
+      <!-- Premium Footer -->
+      <footer class="premium-footer">
+         <div class="container">
+            <p>&copy; 2026 MACHINE FAILURE PREDICTION SYSTEM. ALL RIGHTS RESERVED.</p>
+         </div>
+      </footer>
+   </body>
+</html>

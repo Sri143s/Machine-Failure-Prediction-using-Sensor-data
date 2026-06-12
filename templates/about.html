@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Exploratory Data Analysis & Analytics</title>
+      
+      <!-- Font Awesome -->
+      <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css">
+      
+      <!-- Premium CSS Stylesheet -->
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/premium.css') }}">
+      
+      <style>
+         .eda-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(480px, 1fr));
+            gap: 2rem;
+         }
+         @media (max-width: 576px) {
+            .eda-grid {
+               grid-template-columns: 1fr;
+            }
+         }
+         .eda-img-container {
+            width: 100%;
+            background: rgba(10, 14, 26, 0.4);
+            border: 1px solid var(--card-border);
+            border-radius: 8px;
+            overflow: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            padding: 1rem;
+            margin-top: 1rem;
+            transition: all 0.3s ease;
+         }
+         .eda-img-container:hover {
+            border-color: var(--accent-cyan);
+            box-shadow: var(--glow-cyan);
+         }
+         .eda-img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 4px;
+            filter: brightness(0.95);
+            transition: transform 0.3s ease;
+         }
+         .eda-img-container:hover .eda-img {
+            transform: scale(1.02);
+         }
+      </style>
+   </head>
+   <body>
+      <!-- Floating Navigation Bar -->
+      <header class="navbar-custom">
+         <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;">
+            <a href="/" class="navbar-brand-custom">
+               <i class="fa fa-cogs" aria-hidden="true"></i> <span>MCM</span> PREDICT
+            </a>
+            <ul class="nav-links-custom">
+               <li><a href="/Home" class="nav-link-custom">Dashboard</a></li>
+               <li><a href="/about" class="nav-link-custom active">Analytics</a></li>
+               <li><a href="/FAILURE" class="nav-link-custom">Notebook</a></li>
+               <li><a href="/logout" class="nav-link-custom nav-btn-logout">Logout</a></li>
+            </ul>
+         </div>
+      </header>
+
+      <!-- Analytics Main Content -->
+      <main class="app-container">
+         <div style="text-align: center; margin-bottom: 3rem;">
+            <h1 class="premium-title">Exploratory Data Analysis</h1>
+            <p class="premium-desc" style="max-width: 800px; margin: 0 auto;">
+               Detailed visualizations outlining sensor feature distributions, target correlations, and statistical summaries compiled from historical industrial telemetry logs.
+            </p>
+         </div>
+
+         <div class="eda-grid">
+            <!-- Chart 1: Bar Plot -->
+            <div class="glass-card">
+               <h3 class="premium-subtitle" style="font-size: 1.25rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+                  <i class="fa fa-bar-chart" aria-hidden="true"></i> Footfall Distribution Plot
+               </h3>
+               <p class="premium-desc" style="font-size: 0.9rem; margin-bottom: 0;">
+                  Represents machine operational footfall distributions. Higher densities represent peak operational cycles which are correlated with thermal spikes.
+               </p>
+               <div class="eda-img-container">
+                  <img src="{{ url_for('static', filename='images/about.png') }}" alt="Bar Plot" class="eda-img">
+               </div>
+            </div>
+
+            <!-- Chart 2: Pie Chart -->
+            <div class="glass-card">
+               <h3 class="premium-subtitle" style="font-size: 1.25rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+                  <i class="fa fa-pie-chart" aria-hidden="true"></i> System Status Class Balance
+               </h3>
+               <p class="premium-desc" style="font-size: 0.9rem; margin-bottom: 0;">
+                  Indicates class balance metrics across healthy vs failure instances within telemetry training logs (0 = Good Condition, 1 = Failure Hazard).
+               </p>
+               <div class="eda-img-container">
+                  <img src="{{ url_for('static', filename='images/about1.png') }}" alt="Pie Chart" class="eda-img">
+               </div>
+            </div>
+
+            <!-- Chart 3: Correlation Map -->
+            <div class="glass-card" style="grid-column: 1 / -1;">
+               <h3 class="premium-subtitle" style="font-size: 1.25rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+                  <i class="fa fa-th-large" aria-hidden="true"></i> Sensor Feature Correlation Map (Heatmap)
+               </h3>
+               <p class="premium-desc" style="font-size: 0.9rem; margin-bottom: 0;">
+                  Heatmap matrix displaying correlation coefficients between independent sensor readings (e.g. Temperature, Air Quality, CS, USS) and the machine failure condition. Highly positive correlations are marked in hot intensities.
+               </p>
+               <div class="eda-img-container" style="padding: 2rem;">
+                  <img src="{{ url_for('static', filename='images/about2.png') }}" alt="Co-relation Map" class="eda-img" style="max-height: 450px;">
+               </div>
+            </div>
+
+            <!-- Chart 4: Core Temperature Bar Plot -->
+            <div class="glass-card" style="grid-column: 1 / -1;">
+               <h3 class="premium-subtitle" style="font-size: 1.25rem; color: var(--accent-cyan); margin-bottom: 0.5rem;">
+                  <i class="fa fa-line-chart" aria-hidden="true"></i> Temperature & Rotational Position Density
+               </h3>
+               <p class="premium-desc" style="font-size: 0.9rem; margin-bottom: 0;">
+                  Analysis detailing operational temperature modes compared side-by-side with rotation metrics. Helps isolate operational anomalies during machine run-time.
+               </p>
+               <div class="eda-img-container">
+                  <img src="{{ url_for('static', filename='images/about3.png') }}" alt="Bar Plot 2" class="eda-img" style="max-height: 400px;">
+               </div>
+            </div>
+         </div>
+      </main>
+
+      <!-- Premium Footer -->
+      <footer class="premium-footer">
+         <div class="container">
+            <p>&copy; 2026 MACHINE FAILURE PREDICTION SYSTEM. ALL RIGHTS RESERVED.</p>
+         </div>
+      </footer>
+   </body>
+</html>

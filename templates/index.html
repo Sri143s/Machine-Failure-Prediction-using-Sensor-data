@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en">
+   <head>
+      <meta charset="utf-8">
+      <meta http-equiv="X-UA-Compatible" content="IE=edge">
+      <meta name="viewport" content="width=device-width, initial-scale=1">
+      <title>Machine Failure Prediction Portal</title>
+      
+      <!-- Font Awesome -->
+      <link rel="stylesheet" href="https://netdna.bootstrapcdn.com/font-awesome/4.0.3/css/font-awesome.css">
+      
+      <!-- Premium CSS Stylesheet -->
+      <link rel="stylesheet" type="text/css" href="{{ url_for('static', filename='css/premium.css') }}">
+   </head>
+   <body>
+      <!-- Floating Navigation Bar -->
+      <header class="navbar-custom">
+         <div style="display: flex; justify-content: space-between; align-items: center; max-width: 1200px; margin: 0 auto; width: 100%;">
+            <a href="/" class="navbar-brand-custom">
+               <i class="fa fa-cogs" aria-hidden="true"></i> <span>MCM</span> PREDICT
+            </a>
+            <ul class="nav-links-custom">
+               <li><a href="/" class="nav-link-custom active">Home</a></li>
+               {% if session.get('user') %}
+                  <li><a href="/Home" class="nav-link-custom">Dashboard</a></li>
+                  <li><a href="/about" class="nav-link-custom">Analytics</a></li>
+                  <li><a href="/FAILURE" class="nav-link-custom">Notebook</a></li>
+                  <li><a href="/logout" class="nav-link-custom nav-btn-logout">Logout</a></li>
+               {% else %}
+                  <li><a href="/login" class="nav-link-custom">Sign In / Sign Up</a></li>
+               {% endif %}
+            </ul>
+         </div>
+      </header>
+
+      <!-- Flash Messages Section -->
+      {% with messages = get_flashed_messages(with_categories=true) %}
+         {% if messages %}
+            <div class="app-container" style="padding-bottom: 0; padding-top: 1.5rem;">
+               <div class="flash-container">
+                  {% for category, message in messages %}
+                     <div class="flash-message flash-{{ category }}">
+                        <i class="fa {% if category == 'success' %}fa-check-circle{% elif category == 'danger' %}fa-exclamation-triangle{% else %}fa-info-circle{% endif %}" aria-hidden="true"></i>
+                        {{ message }}
+                     </div>
+                  {% endfor %}
+               </div>
+            </div>
+         {% endif %}
+      {% endwith %}
+
+      <!-- Hero & Landing Section -->
+      <main class="app-container">
+         <div class="glass-card" style="text-align: center; margin-bottom: 3rem; position: relative; overflow: hidden; min-height: 350px; display: flex; align-items: center; justify-content: center;">
+            <div style="position: relative; z-index: 1;">
+               <h1 class="premium-title">Machine Failure Prediction</h1>
+               <h2 class="premium-subtitle" style="color: var(--accent-cyan); font-size: 1.4rem; font-weight: 500; margin-top: -1rem; margin-bottom: 2rem;">
+                  REAL-TIME SENSOR DIAGNOSTICS & ANOMALY DETECTION
+               </h2>
+               <p class="premium-desc" style="max-width: 800px; margin: 0 auto 2.5rem; font-size: 1.1rem;">
+                  Leverage stack-based machine learning classifiers to predict industrial equipment malfunctions before they occur. Monitor key temperature, air quality, vibration, and power telemetry metrics dynamically.
+               </p>
+               <div>
+                  {% if session.get('user') %}
+                     <a href="/Home" class="premium-btn">Go to Dashboard <i class="fa fa-arrow-right" style="margin-left: 0.5rem;" aria-hidden="true"></i></a>
+                  {% else %}
+                     <a href="/login" class="premium-btn">Access System <i class="fa fa-lock" style="margin-left: 0.5rem;" aria-hidden="true"></i></a>
+                  {% endif %}
+               </div>
+            </div>
+         </div>
+
+         <!-- Integrated Tech Stack Details -->
+         <h2 class="premium-subtitle" style="text-align: center; margin-bottom: 2rem;">INTEGRATED ECOSYSTEM</h2>
+         <div class="landing-grid">
+            <div class="landing-card">
+               <div class="landing-card-title"><i class="fa fa-code" aria-hidden="true"></i> Python & Flask</div>
+               <p class="premium-desc" style="font-size: 0.95rem;">
+                  Built on a robust Python backend utilizing Flask for lightweight, secure, and asynchronous web routing.
+               </p>
+            </div>
+            <div class="landing-card">
+               <div class="landing-card-title"><i class="fa fa-database" aria-hidden="true"></i> SQLite3 Engine</div>
+               <p class="premium-desc" style="font-size: 0.95rem;">
+                  Utilizes a localized SQLite database for high-speed, secure credential checks and profile transactions.
+               </p>
+            </div>
+            <div class="landing-card">
+               <div class="landing-card-title"><i class="fa fa-line-chart" aria-hidden="true"></i> Ensemble ML</div>
+               <p class="premium-desc" style="font-size: 0.95rem;">
+                  Powered by a trained RandomForest ensemble stacked model, analyzing 9 critical sensor metrics instantly.
+               </p>
+            </div>
+            <div class="landing-card">
+               <div class="landing-card-title"><i class="fa fa-desktop" aria-hidden="true"></i> IoT Diagnostics</div>
+               <p class="premium-desc" style="font-size: 0.95rem;">
+                  Visualizes hardware statuses dynamically with neon charts, gauges, and intuitive user alerts.
+               </p>
+            </div>
+         </div>
+
+         <!-- Detailed Information Section -->
+         <div class="glass-card" style="margin-top: 3rem;">
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 3rem; align-items: center;">
+               <div>
+                  <h2 class="premium-subtitle" style="color: var(--accent-cyan); text-align: left; margin-bottom: 1rem;">ABOUT THE PROJECT</h2>
+                  <p class="premium-desc">
+                     Industrial equipment failure prediction using sensor telemetry involves monitoring parameters like footfall, temperature mode, air quality (AQ), USS, CS, VOC, RP, and IP.
+                  </p>
+                  <p class="premium-desc">
+                     By mapping these metrics to a Stacking Classifier, we identify underlying patterns preceding mechanical stress, preventing costly downtime.
+                  </p>
+               </div>
+               <div style="text-align: center;">
+                  <img src="{{ url_for('static', filename='images/cogs.gif') }}" style="max-width: 150px; filter: drop-shadow(0 0 10px rgba(0, 229, 255, 0.4)); opacity: 0.85;">
+               </div>
+            </div>
+         </div>
+      </main>
+
+      <!-- Premium Footer -->
+      <footer class="premium-footer">
+         <div class="container">
+            <p>&copy; 2026 MACHINE FAILURE PREDICTION SYSTEM. ALL RIGHTS RESERVED.</p>
+         </div>
+      </footer>
+   </body>
+</html>
